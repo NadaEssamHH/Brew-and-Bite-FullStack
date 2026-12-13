@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  /* Brand colors per Stitch Design System & AGENTS.md */
+  --color-primary: #2C1810;             /* deep roasted espresso: text, buttons, prices */
+  --color-primary-dark: #090100;
+  --color-primary-container: #2C1810;
+  --color-secondary: #9D4413;           /* rich terracotta: CTA, active accents */
+  --color-secondary-hover: #7C2E00;
+  --color-secondary-fixed: #FFDBCC;     /* soft terracotta badge */
+  --color-tertiary: #5A6B4A;            /* olive sage: dietary labels, botanical accents */
+  --color-tertiary-fixed: #D6E9C0;      /* soft sage wash: confirmation paper plane circle */
+  --color-tertiary-fixed-dim: #BACDA5;
+  --color-tertiary-dark: #3C4B2D;
+  --color-canvas: #FAF7F2;              /* warm unbleached paper cream */
+  --color-surface: #FFFFFF;             /* crisp porcelain white cards */
+  --color-surface-container-low: #F6F3EE;
+  --color-surface-container: #F0EDE9;   /* tonal container fill */
+  --color-surface-container-high: #EBE8E3;
+  --color-oat: #E8DFD5;                 /* warm oat border token */
+  --color-outline: #827470;
+  --color-cocoa: #6B584C;               /* steamed cocoa muted text */
+  --color-chip: #F5EFEB;                /* filter chip background */
+  --color-error: #BA1A1A;
+
+  --color-sand: #F6F3EE;
+  --color-muted: #504440;
+  --color-blush: #FFDBCC;
+  --color-clay: #9E7E73;
+  --color-secondary-dark: #B05828;
+  --color-sage-light: #D6E9C0;
+
+  /* Fonts */
+  --font-display: "Playfair Display", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+
+  /* Shadows (espresso-tinted) */
+  --shadow-card: 0 2px 8px -2px rgba(44, 24, 16, 0.08);
+  --shadow-raised: 0 8px 24px -4px rgba(44, 24, 16, 0.12);
+  --shadow-modal: 0 16px 40px -8px rgba(44, 24, 16, 0.14);
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-primary);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[lang="ar"] body {
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+html[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+html[dir="rtl"] .text-right {
+  text-align: left;
+}
