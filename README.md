@@ -55,9 +55,10 @@ Guest IDs are stored in the browser and attached to saved orders. They are not l
 
 ## Production deployment
 
+- **Cloudflare Workers (full stack):** use the repository root, build command `npm run build:cloudflare`, and deploy command `npx wrangler deploy`. `wrangler.jsonc` serves `dist/` and routes `/api/*` to the Express Worker. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_WHATSAPP_NUMBER` as build variables. Add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `OWNER_EMAIL` as Worker runtime secrets/variables. Never add the service-role key to build variables, Git, or a `VITE_` variable. The API uses same-origin `/api` by default.
 - **Vercel:** deploy the repository root as a Vite app (`npm run build`, output `dist`). `vercel.json` keeps React Router owner and customer routes working on refresh. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL` (the Render API URL ending in `/api`), and `VITE_WHATSAPP_NUMBER` in Vercel's Production environment, then redeploy.
 - **Render:** create a Blueprint from `render.yaml`. It builds and starts the Express API from `backend/`; enter `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `OWNER_EMAIL`, and the exact production `CORS_ORIGIN` in Render. The backend binds to Render's `PORT` on all interfaces in production.
-- After both services have URLs, add the Vercel site origin and owner route redirects to Supabase Auth URL Configuration. Never put `SUPABASE_SERVICE_ROLE_KEY` on Vercel or in a `VITE_` variable.
+- Add each deployed site's origin and owner route redirects to Supabase Auth URL Configuration. Never put `SUPABASE_SERVICE_ROLE_KEY` on a frontend host or in a `VITE_` variable.
 
 ## Documentation
 All documents live in [`/Documentation`](./Documentation):

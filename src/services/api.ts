@@ -5,7 +5,7 @@ import { INITIAL_MENU_ITEMS } from '../data/menuData';
 
 const API_BASE_URL = import.meta.env.DEV
   ? '/api'
-  : import.meta.env.VITE_API_URL || 'http://localhost:5174/api';
+  : import.meta.env.VITE_API_URL || '/api';
 
 export interface MenuItemFilters {
   category?: string;
