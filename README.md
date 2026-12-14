@@ -17,6 +17,7 @@ DEPI graduation project. Team Leader: Nada Essam. The client (the café owner, "
 - Item customization (milk, extra shot, roast, heating), quantity, cart, and guest checkout (no account)
 - Table Pickup (table number) or Instant Delivery (name, phone, address)
 - The order is **saved first**, then WhatsApp opens with a prefilled message; the confirmation screen lets the customer re-send it
+- Guest orders receive a pseudonymous browser ID so repeat orders from the same browser can be grouped without customer registration
 - Favorites saved on the device, Our Story page, Location & Hours page
 
 **Owner** (protected, owner-only)
@@ -49,6 +50,14 @@ Documentation/  BRD, PRD, backlog, interview, design prompts, as-built update
 3. Create the Supabase project and run the migrations. Full steps: [SUPABASE_SETUP.md](./SUPABASE_SETUP.md).
 4. Start everything with `npm run dev:all` (frontend on port 5173, API on port 5174), or run `npm run dev` in the root and `npm run dev` in `backend/` separately.
 5. Quality checks: `npm run build` runs the TypeScript check and the production build.
+
+Guest IDs are stored in the browser and attached to saved orders. They are not login credentials and do not verify a customer's identity. Clearing browser storage or switching devices creates a different ID. Existing orders keep working with a `NULL` ID; run the latest guest-ID migration from the setup guide to enable IDs in Supabase.
+
+## Production deployment
+
+- **Vercel:** deploy the repository root as a Vite app (`npm run build`, output `dist`). `vercel.json` keeps React Router owner and customer routes working on refresh. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL` (the Render API URL ending in `/api`), and `VITE_WHATSAPP_NUMBER` in Vercel's Production environment, then redeploy.
+- **Render:** create a Blueprint from `render.yaml`. It builds and starts the Express API from `backend/`; enter `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `OWNER_EMAIL`, and the exact production `CORS_ORIGIN` in Render. The backend binds to Render's `PORT` on all interfaces in production.
+- After both services have URLs, add the Vercel site origin and owner route redirects to Supabase Auth URL Configuration. Never put `SUPABASE_SERVICE_ROLE_KEY` on Vercel or in a `VITE_` variable.
 
 ## Documentation
 All documents live in [`/Documentation`](./Documentation):

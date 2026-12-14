@@ -30,6 +30,18 @@ const respondError = (res: Response, error: unknown, message: string) => {
     : {};
   const code = typeof details.code === 'string' ? details.code : '';
   const detailMessage = typeof details.message === 'string' ? details.message : '';
+
+  if (error instanceof TypeError && /fetch failed/i.test(detailMessage)) {
+    const cause = (error as TypeError & { cause?: { code?: unknown } }).cause;
+    const causeCode = typeof cause?.code === 'string' ? cause.code : 'network error';
+    console.error('[Menu catalog] Supabase connection failed:', causeCode);
+    res.status(503).json({
+      success: false,
+      error: 'Could not reach Supabase. Check SUPABASE_URL in backend/.env and confirm the server has internet access, then restart the backend.',
+    });
+    return;
+  }
+
   console.error('[Menu catalog] Request failed:', code || 'unknown error', detailMessage || error);
 
   if (code === '42P01' || code === 'PGRST205' || /menu_items_catalog.*(not found|does not exist|schema cache)/i.test(detailMessage)) {

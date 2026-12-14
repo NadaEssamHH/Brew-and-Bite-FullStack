@@ -25,6 +25,7 @@ export interface OwnerAnalyticsData {
 }
 
 interface CreateOrderPayload {
+  guestCustomerId: string;
   items: Array<{
     id: string;
     menuItemId: string;
@@ -47,6 +48,7 @@ interface CreateOrderPayload {
 
 interface SavedOrder {
   id: string;
+  guestCustomerId: string;
   items: Array<{
     id: string;
     menuItemId: string;
@@ -107,10 +109,15 @@ export const api = {
   },
 
   async getOwnerMenuItems(accessToken: string): Promise<MenuItem[]> {
-    const response = await fetch(`${API_BASE_URL}/menu-items/owner`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      cache: 'no-store',
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}/menu-items/owner`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: 'no-store',
+      });
+    } catch {
+      throw new Error('Could not reach the Brew & Bite API. Start both services with npm run dev:all and retry.');
+    }
     const json = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(json.error || `Could not load the catalog (${response.status})`);
     return json.data || [];

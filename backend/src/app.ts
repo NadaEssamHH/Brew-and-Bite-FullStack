@@ -5,9 +5,11 @@ import menuItemsRouter from './routes/menuItems';
 import ordersRouter from './routes/orders';
 import analyticsRouter from './routes/analytics';
 import { db } from './db/connection';
+import { isSupabaseConfigured } from './db/supabase';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5174;
+const HOST = process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1';
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 
 // Standard Middlewares
@@ -27,6 +29,8 @@ app.get('/health', (_req: Request, res: Response) => {
     status: 'healthy',
     timestamp: new Date().toISOString(),
     service: 'Brew & Bite Ordering API',
+    project: 'brew-and-bite-fullstack',
+    supabaseConfigured: isSupabaseConfigured,
   });
 });
 
@@ -35,6 +39,8 @@ app.get('/api/health', (_req: Request, res: Response) => {
     status: 'healthy',
     timestamp: new Date().toISOString(),
     service: 'Brew & Bite Ordering API',
+    project: 'brew-and-bite-fullstack',
+    supabaseConfigured: isSupabaseConfigured,
   });
 });
 
@@ -71,9 +77,9 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 
 // Start server if executed directly
 if (process.env.NODE_ENV !== 'test') {
-  // Bind the IPv6 loopback only. On this machine an IPv4 listen socket accepts
-  // the bind but never completes the handshake, so the browser hangs.
-  app.listen(PORT, '::1', () => {
+  // Render requires the service to bind to all interfaces; local development
+  // stays on IPv4 loopback to match the Vite proxy and health probe.
+  app.listen(PORT, HOST, () => {
     console.log(`☕ Brew & Bite API server running on port ${PORT}`);
     console.log(`   Health check: http://localhost:${PORT}/health`);
     console.log(`   Menu items:   http://localhost:${PORT}/api/menu-items`);

@@ -40,6 +40,7 @@ export interface DeliveryDetails {
  */
 export interface Order {
   id: string;
+  guestCustomerId?: string;
   items: OrderItem[];
   fulfillmentType: FulfillmentType; // 'table' | 'delivery' (FR-10)
   tableNumber?: string; // Required when fulfillmentType === 'table' (FR-10)

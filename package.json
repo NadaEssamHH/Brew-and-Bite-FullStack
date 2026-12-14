@@ -22,8 +22,8 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
-    "dev": "vite",
-    "dev:all": "node scripts/dev-local.mjs",
+    "dev": "node scripts/dev-frontend.mjs",
+    "dev:all": "node --max-old-space-size=4096 scripts/dev-local.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
