@@ -8,7 +8,8 @@ DEPI graduation project. Team Leader: Nada Essam. The client (the café owner, "
 - **GitHub:** https://github.com/NadaEssamHH/Brew-and-Bite
 - **Trello board:** https://trello.com/b/ERK3O9V5/brew-bite-product-backlog
 - **UI design (Google Stitch, login required):** https://stitch.withgoogle.com/projects/5173797223567866028
-- **Live demo:** _add the deployed link here_
+- **Live demo:** https://brew-and-bite-fullstack.nada-essam-datasci-ai.workers.dev/?utm_source=chatgpt.com
+- **Infographic** https://www.canva.com/design/DAHdtizwSw0/DshHBJC2YUNcTk9Ju2_www/view
 
 ## Features
 **Customer**
