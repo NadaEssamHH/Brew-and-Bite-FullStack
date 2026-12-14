@@ -4,8 +4,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-const frontendUrl = 'http://[::1]:5173';
-const backendUrl = 'http://[::1]:5174';
+const frontendUrl = 'http://127.0.0.1:5173';
+const backendUrl = 'http://127.0.0.1:5174';
 const children = [];
 let stopping = false;
 
@@ -18,7 +18,7 @@ const request = async url => {
 };
 
 const portIsOpen = port => new Promise(resolvePort => {
-  const socket = createConnection({ host: '::1', port });
+  const socket = createConnection({ host: '127.0.0.1', port });
   const finish = isOpen => {
     socket.destroy();
     resolvePort(isOpen);
@@ -42,7 +42,7 @@ async function inspectBackend() {
   const healthResponse = await request(`${backendUrl}/health`);
   if (healthResponse?.ok) {
     const health = await healthResponse.json().catch(() => ({}));
-    if (health.service === 'Brew & Bite Ordering API') {
+    if (health.service === 'Brew & Bite Ordering API' && health.project === 'brew-and-bite-fullstack') {
       const ownerResponse = await request(`${backendUrl}/api/menu-items/owner`);
       const ownerError = await ownerResponse?.json().catch(() => ({}));
       if (ownerResponse?.status === 401) return 'running';
@@ -63,7 +63,11 @@ function stopManagedServices() {
 }
 
 function startService(name, cwd, args) {
-  const child = spawn(process.execPath, args, { cwd, stdio: 'inherit' });
+  const child = spawn(process.execPath, args, {
+    cwd,
+    stdio: 'inherit',
+    env: { ...process.env, RAYON_NUM_THREADS: process.env.RAYON_NUM_THREADS || '1' },
+  });
 
   child.on('error', error => {
     console.error(`[dev:all] Could not start ${name}:`, error.message);
@@ -89,7 +93,7 @@ async function waitForBackend(child) {
     if (await inspectBackend() === 'running') return;
     await new Promise(resolveDelay => setTimeout(resolveDelay, 250));
   }
-  throw new Error('Backend did not become healthy on [::1]:5174 within 15 seconds.');
+  throw new Error('Backend did not become healthy on 127.0.0.1:5174 within 15 seconds.');
 }
 
 try {
@@ -103,7 +107,13 @@ try {
   }
 
   if (frontendState === 'running') console.log('[dev:all] Reusing this project’s frontend on http://localhost:5173.');
-  if (backendState === 'running') console.log('[dev:all] Reusing this project’s backend on http://localhost:5174.');
+  if (backendState === 'running') {
+    console.log('[dev:all] Reusing this project’s backend on http://localhost:5174.');
+    const health = await request(`${backendUrl}/health`).then(response => response?.json()).catch(() => null);
+    if (health?.supabaseConfigured === false) {
+      console.warn('[dev:all] Supabase is not configured. Replace the example values in .env and backend/.env, then restart dev:all.');
+    }
+  }
 
   if (frontendState === 'running' && backendState === 'running') {
     console.log('[dev:all] Both services are already running; no duplicate servers were started.');
@@ -112,13 +122,13 @@ try {
   const backend = backendState === 'running' ? null : startService(
     'backend',
     resolve(projectRoot, 'backend'),
-    [resolve(projectRoot, 'backend/node_modules/tsx/dist/cli.mjs'), 'watch', 'src/app.ts'],
+    ['--max-old-space-size=4096', resolve(projectRoot, 'backend/node_modules/tsx/dist/cli.mjs'), 'watch', 'src/app.ts'],
   );
 
   if (backend) await waitForBackend(backend);
 
   if (frontendState === 'free') {
-    startService('frontend', projectRoot, [resolve(projectRoot, 'node_modules/vite/bin/vite.js')]);
+    startService('frontend', projectRoot, ['--max-old-space-size=4096', resolve(projectRoot, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1']);
   }
 } catch (error) {
   console.error(`[dev:all] ${error instanceof Error ? error.message : 'Could not start local services.'}`);

@@ -7,7 +7,7 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/app.js",
-    "dev": "tsx watch src/app.ts"
+    "dev": "node --max-old-space-size=4096 ./node_modules/tsx/dist/cli.mjs watch src/app.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

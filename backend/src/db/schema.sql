@@ -44,6 +44,7 @@ CREATE INDEX IF NOT EXISTS idx_menu_items_special ON menu_items(is_special);
 -- Payment collected out-of-band via WhatsApp / at pickup/delivery (FR-19).
 CREATE TABLE IF NOT EXISTS orders (
     id VARCHAR(64) PRIMARY KEY,
+    guest_customer_id UUID,
     fulfillment_type VARCHAR(20) NOT NULL, -- 'table' | 'delivery' (FR-10)
     table_number VARCHAR(20), -- Required for Table Pickup (FR-10)
     customer_name VARCHAR(150) NOT NULL,
@@ -64,6 +65,7 @@ CREATE TABLE IF NOT EXISTS orders (
 
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at);
+CREATE INDEX IF NOT EXISTS idx_orders_guest_customer_id ON orders(guest_customer_id);
 
 -- 4. Order Items Table
 CREATE TABLE IF NOT EXISTS order_items (

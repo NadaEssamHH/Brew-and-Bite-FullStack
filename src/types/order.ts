@@ -18,6 +18,7 @@ export interface PickupDetails {
 
 export interface Order {
   id: string;
+  guestCustomerId?: string;
   items: CartItem[];
   customer: CustomerInfo;
   pickup: PickupDetails;

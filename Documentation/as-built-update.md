@@ -11,6 +11,7 @@
 | Stack | React + Vite; Node.js backend "next"; mock data | React 19, TypeScript, Vite, Tailwind v4, Framer Motion; Node.js + Express API; Supabase |
 | Menu data | `src/data/menuData.ts` (mock) | `menu_items_catalog` table; owner edits are persisted |
 | Order hand-off | WhatsApp `wa.me` message only (PD-01) | Order **saved to the database first**, then WhatsApp opens. Fixes RISK-01 (lost orders) |
+| Guest identity | Guest checkout; no account (FR-13, FR-20) | A random browser-scoped UUID groups repeat orders from the same browser. It is pseudonymous, not authentication; clearing browser data or changing devices creates a new ID |
 | Owner area | Catalog management only (FR-15–FR-18) | Catalog + sales dashboard + analytics |
 | Admin login | Placeholder, method TBD (OQ-12) | Supabase Auth (email/password), owner-only Google sign-in; the API rejects any account other than the configured owner |
 | Payment | None; handled outside the system (BRULE-03) | Unchanged. The owner marks orders **Paid** manually; only paid orders count as revenue |
@@ -42,6 +43,7 @@
 7. Favorites saved in the browser (`useFavorites`)
 8. Daily Specials section on Home
 9. Owner Google sign-in
+10. Pseudonymous guest IDs on saved orders (`guest_customer_id`); no registration or customer account is required
 
 ## 4. Open questions: updated status
 
@@ -78,7 +80,7 @@
 - `POST /api/orders` (public); `GET /api/orders`, `GET /:id`, `PATCH /:id` (owner only)
 - `GET /api/analytics?days=7|30|90` (owner only)
 
-**Database:** tables `orders` and `menu_items_catalog`, two aggregate analytics views, and a ranking function, all created by the four migrations in `supabase/migrations/`. Row-level security blocks direct browser access; the server uses the service-role key.
+**Database:** tables `orders` and `menu_items_catalog`, two aggregate analytics views, a ranking function, and the nullable `orders.guest_customer_id` UUID column. The guest-ID column and index are added by `202612130001_add_guest_customer_id.sql`; apply it after the original four migrations. Existing orders remain valid with a `NULL` guest ID. Analytics and Power BI aggregate views do not include guest IDs or customer contact details. Row-level security blocks direct browser access; the server uses the service-role key.
 
 **Environment variables (names only):** frontend `VITE_WHATSAPP_NUMBER`, `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`; backend `PORT`, `NODE_ENV`, `CORS_ORIGIN`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `OWNER_EMAIL`, `DELIVERY_FEE`, `TAX_RATE`.
 

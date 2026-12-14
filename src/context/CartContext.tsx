@@ -4,6 +4,7 @@ import { CartItem, CartItemOptions } from '../types/cart';
 import { Order, CustomerInfo, PickupDetails } from '../types/order';
 import { INITIAL_MENU_ITEMS } from '../data/menuData';
 import { api } from '../services/api';
+import { getGuestCustomerId } from '../lib/guestCustomer';
 
 interface CartContextType {
   cartItems: CartItem[];
@@ -174,6 +175,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const placeOrder = async (customer: CustomerInfo, pickup: PickupDetails): Promise<Order> => {
     const savedOrder = await api.createOrder({
+      guestCustomerId: getGuestCustomerId(),
       items: cartItems.map(item => ({
         id: item.cartItemId,
         menuItemId: item.product.id,
@@ -196,6 +198,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     const newOrder: Order = {
       id: savedOrder.id,
+      guestCustomerId: savedOrder.guestCustomerId,
       items: savedOrder.items.map(savedItem => {
         const cartItem = cartItems.find(item => item.cartItemId === savedItem.id);
         if (!cartItem) throw new Error('The saved order items do not match the current cart.');

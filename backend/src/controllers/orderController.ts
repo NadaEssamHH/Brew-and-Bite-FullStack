@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { randomUUID } from 'node:crypto';
 import { menuCatalog } from '../db/menuCatalog';
 import { Order, validateOrder, OrderItem } from '../models/Order';
 import { ExtraOption } from '../models/MenuItem';
@@ -22,6 +23,11 @@ export const orderController = {
         return;
       }
       const payload = req.body;
+      const requestedGuestId = payload.guestCustomerId;
+      const guestCustomerId = typeof requestedGuestId === 'string' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedGuestId)
+        ? requestedGuestId
+        : randomUUID();
 
       // Validate base order structure and required fulfillment fields (FR-10)
       const validation = validateOrder(payload);
@@ -120,6 +126,7 @@ export const orderController = {
       const createdAt = new Date().toISOString();
       const newOrder: Order = {
         id: orderId,
+        guestCustomerId,
         items: verifiedItems,
         fulfillmentType: payload.fulfillmentType,
         tableNumber: payload.fulfillmentType === 'table' ? payload.tableNumber?.trim() : undefined,
@@ -150,6 +157,7 @@ export const orderController = {
         .from('orders')
         .insert({
           id: newOrder.id,
+          guest_customer_id: newOrder.guestCustomerId,
           items: newOrder.items,
           fulfillment_type: newOrder.fulfillmentType,
           table_number: newOrder.tableNumber || null,
@@ -208,6 +216,7 @@ export const orderController = {
       if (error) throw error;
       const order = row ? {
         id: row.id,
+        guestCustomerId: row.guest_customer_id || undefined,
         items: row.items,
         fulfillmentType: row.fulfillment_type,
         tableNumber: row.table_number || undefined,
@@ -261,6 +270,7 @@ export const orderController = {
       if (summaryError) throw summaryError;
       const orders = (rows || []).map(row => ({
         id: row.id,
+        guestCustomerId: row.guest_customer_id || undefined,
         items: row.items,
         fulfillmentType: row.fulfillment_type,
         tableNumber: row.table_number || undefined,
